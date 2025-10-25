@@ -1,5 +1,5 @@
-SRC := src/main.c src/tictactoe.c
-OBJ := src/main.o src/tictactoe.o
+SRC := src/main.c src/tictactoe.c src/load_assets.c
+OBJ := src/main.o src/tictactoe.o src/load_assets.o
 EXE_FILE := tictactoe
 
 .PHONY: all clean

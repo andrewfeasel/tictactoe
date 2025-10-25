@@ -1,18 +1,16 @@
 #include "tictactoe.h"
+#include "load_assets.h"
 
-static void Game_print(struct Game *game) {
+static void Game_print(char *format, struct Game *game) {
 	system("clear");
 	puts("Tic-Tac-Toe");
-	puts("------------");
-	for(int i = 0; i < 3; i++) {
-		printf("[%c] [%c] [%c]\n", game->board[i][0], game->board[i][1], game->board[i][2]);
-	}
-	puts("------------");
-	puts("\nControls: The keys 0-8\n");
-}
+	printf(format,
+			game->board[0][0], game->board[0][1], game->board[0][2],
+			game->board[1][0], game->board[1][1], game->board[1][2],
+			game->board[2][0], game->board[2][1], game->board[2][2]
+	);
 
-static void Game_set_board(struct Game *game, char board[3][3]) {
-	memcpy(game->board, board, sizeof(char[3][3]));
+	puts("\n\nControls: The keys 0-8\n");
 }
 
 static bool is_winner(struct Game *game, char player) {
@@ -49,15 +47,15 @@ static bool is_winner(struct Game *game, char player) {
 	}
 	return result;
 }
-
-static bool catsgame(struct Game *game) {
-	return strchr((char*)game->board, ' ') == NULL;
+void Game_set_board(struct Game *game, char board[3][3]) {
+	memcpy(game->board, board, sizeof(char[3][3]));
 }
 
 void Game_play(struct Game *game) {
+	char *format = read_file_data("./assets/format.txt");
 	bool running = true;
 	do {
-		Game_print(game);
+		Game_print(format, game);
 
 		char input = getc(stdin) - '0';
 		char *linear_board = (char*)game->board;
@@ -65,23 +63,25 @@ void Game_play(struct Game *game) {
 		if(linear_board[input] == ' ') {
 			linear_board[input] = game->turn;
 
-			if(catsgame(game)) {
-				Game_print(game);
+			if(strchr((char*)game->board, ' ') == NULL) {
+				Game_print(format, game);
 				puts("Cat's Game!");
 
 				running = false;
 			} else if(is_winner(game, game->turn)) {
-				Game_print(game);
+				Game_print(format, game);
 				printf("%c wins!\n", game->turn);
 
 				running = false;
 			}
 
-			game->turn = game->turn == 'X' ? 'O' : 'X';
+			game->turn = (game->turn == 'X') ? 'O' : 'X';
 		} else {
 			continue;
 		}
 	} while(running);
+
+	free(format);
 };
 
 struct Game Game_new() {
