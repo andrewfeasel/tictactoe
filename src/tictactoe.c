@@ -1,16 +1,20 @@
 #include "tictactoe.h"
 #include "load_assets.h"
 
+struct Game {
+	char board[3][3];
+	char turn;
+};
+
 static void Game_print(char *format, struct Game *game) {
 	system("clear");
-	puts("Tic-Tac-Toe");
+	puts("Tic Tac Toe");
 	printf(format,
 			game->board[0][0], game->board[0][1], game->board[0][2],
 			game->board[1][0], game->board[1][1], game->board[1][2],
 			game->board[2][0], game->board[2][1], game->board[2][2]
 	);
-
-	puts("\n\nControls: The keys 0-8\n");
+	puts("\n\nControls: the keys 0-8\n\n");
 }
 
 static bool is_winner(struct Game *game, char player) {
@@ -51,7 +55,7 @@ void Game_set_board(struct Game *game, char board[3][3]) {
 	memcpy(game->board, board, sizeof(char[3][3]));
 }
 
-void Game_play(struct Game *game) {
+static void Game_play(struct Game *game) {
 	char *format = read_file_data("./assets/format.txt");
 	bool running = true;
 	do {
@@ -84,7 +88,7 @@ void Game_play(struct Game *game) {
 	free(format);
 };
 
-struct Game Game_new() {
+static struct Game Game_new() {
 	struct Game game;
 	Game_set_board(&game, (char[3][3]){
 		{' ', ' ', ' '},
@@ -93,4 +97,28 @@ struct Game Game_new() {
 	});
 	game.turn = 'X';
 	return game;
+}
+
+void TicTacToe_init() {
+	system("clear");
+	char *menu = read_file_data("./assets/menu.txt");
+	puts(menu);
+
+	char input;
+	while(true) {
+		input = getc(stdin);
+		switch(input) {
+			case '0':
+				struct Game game = Game_new();
+				Game_play(&game);
+				free(menu);
+				return;
+			case '1':
+				system("clear");
+				free(menu);
+				return;
+			default:
+				continue;
+		}
+	}
 }
