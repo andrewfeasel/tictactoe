@@ -14,7 +14,7 @@ static void Game_print(char *format, struct Game *game) {
 			game->board[1][0], game->board[1][1], game->board[1][2],
 			game->board[2][0], game->board[2][1], game->board[2][2]
 	);
-	puts("\n\nControls: the keys 0-8\n\n");
+	puts("\n\nControls: the keys 0-8\n");
 }
 
 static bool is_winner(struct Game *game, char player) {
@@ -62,27 +62,29 @@ static void Game_play(struct Game *game) {
 		Game_print(format, game);
 
 		char input = getc(stdin) - '0';
-		char *linear_board = (char*)game->board;
-
-		if(linear_board[input] == ' ') {
-			linear_board[input] = game->turn;
-
-			if(strchr((char*)game->board, ' ') == NULL) {
-				Game_print(format, game);
-				puts("Cat's Game!");
-
-				running = false;
-			} else if(is_winner(game, game->turn)) {
-				Game_print(format, game);
-				printf("%c wins!\n", game->turn);
-
-				running = false;
-			}
-
-			game->turn = (game->turn == 'X') ? 'O' : 'X';
-		} else {
+		if(input < 0 || input > 8) {
 			continue;
 		}
+
+		char *linear_board = (char*)game->board;
+		if(linear_board[input] != ' ') {
+			continue;
+		}
+
+		linear_board[input] = game->turn;
+
+		if(is_winner(game, game->turn)) {
+			Game_print(format, game);
+			printf("%c wins!\n", game->turn);
+			running = false;
+		} else if(strchr(linear_board, ' ') == NULL) {
+			Game_print(format, game);
+			puts("Cat's Game!");
+			running = false;
+		}
+
+		game->turn = (game->turn == 'X') ? 'O' : 'X';
+
 	} while(running);
 
 	free(format);
