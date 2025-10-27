@@ -14,7 +14,10 @@ static void Game_print(char *format, struct Game *game) {
 			game->board[1][0], game->board[1][1], game->board[1][2],
 			game->board[2][0], game->board[2][1], game->board[2][2]
 	);
+	fflush(stdout);
 	puts("\n\nControls: the keys 0-8\n");
+	printf("%c's turn: ", game->turn);
+	fflush(stdout);
 }
 
 static bool is_winner(struct Game *game, char player) {
@@ -60,7 +63,6 @@ static void Game_play(struct Game *game) {
 	bool running = true;
 	do {
 		Game_print(format, game);
-
 		char input = getc(stdin) - '0';
 		if(input < 0 || input > 8) {
 			continue;
